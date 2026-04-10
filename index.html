@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fisiopatologia N1 — Estudo Interativo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg: #0f1419;
+    --card: #1a2028;
+    --card-2: #232b36;
+    --text: #e8eaed;
+    --muted: #9aa4b2;
+    --accent: #5eead4;
+    --accent-2: #38bdf8;
+    --danger: #f87171;
+    --success: #4ade80;
+    --warning: #fbbf24;
+    --border: #2d3748;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding-bottom: 80px;
+  }
+  header {
+    background: linear-gradient(135deg, #134e4a 0%, #155e75 100%);
+    padding: 24px 16px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+  }
+  h1 { font-size: 1.4rem; margin-bottom: 4px; }
+  .subtitle { color: #a7f3d0; font-size: 0.85rem; }
+  nav {
+    display: flex;
+    gap: 6px;
+    padding: 12px;
+    overflow-x: auto;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 86px; z-index: 99;
+    scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  nav button {
+    flex-shrink: 0;
+    background: var(--card-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  nav button.active {
+    background: var(--accent);
+    color: #0f1419;
+    border-color: var(--accent);
+  }
+  main { padding: 16px; max-width: 800px; margin: 0 auto; }
+  .view { display: none; }
+  .view.active { display: block; animation: fade 0.3s; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  h2 { font-size: 1.25rem; margin-bottom: 12px; color: var(--accent); }
+  h3 { font-size: 1.05rem; margin: 16px 0 8px; color: var(--accent-2); }
+  h4 { font-size: 0.95rem; margin: 12px 0 6px; color: var(--text); }
+  p { margin-bottom: 8px; font-size: 0.92rem; }
+  ul, ol { margin-left: 20px; margin-bottom: 10px; font-size: 0.92rem; }
+  li { margin-bottom: 4px; }
+  strong { color: #fef3c7; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 0.85rem;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px;
+    border: 1px solid var(--border);
+  }
+  th { background: var(--card-2); color: var(--accent); }
+  .alert {
+    background: rgba(251, 191, 36, 0.1);
+    border-left: 3px solid var(--warning);
+    padding: 10px 12px;
+    border-radius: 6px;
+    margin: 10px 0;
+    font-size: 0.88rem;
+  }
+  .tip {
+    background: rgba(94, 234, 212, 0.08);
+    border-left: 3px solid var(--accent);
+    padding: 10px 12px;
+    border-radius: 6px;
+    margin: 10px 0;
+    font-size: 0.88rem;
+  }
+
+  /* Accordion */
+  details {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  summary {
+    padding: 14px 16px;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--accent);
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  summary::after { content: '▾'; transition: transform 0.2s; color: var(--muted); }
+  details[open] summary::after { transform: rotate(180deg); }
+  details > div { padding: 0 16px 16px; border-top: 1px solid var(--border); padding-top: 14px; }
+
+  /* Quiz */
+  .quiz-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .q-num { color: var(--muted); font-size: 0.8rem; font-weight: 600; }
+  .q-text { font-size: 0.95rem; margin: 6px 0 14px; }
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .opt {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.15s;
+    text-align: left;
+    color: var(--text);
+    font-family: inherit;
+  }
+  .opt:hover { border-color: var(--accent); }
+  .opt.correct { background: rgba(74, 222, 128, 0.15); border-color: var(--success); }
+  .opt.wrong { background: rgba(248, 113, 113, 0.15); border-color: var(--danger); }
+  .feedback {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: rgba(74, 222, 128, 0.1); border-left: 3px solid var(--success); }
+  .feedback.err { background: rgba(248, 113, 113, 0.1); border-left: 3px solid var(--danger); }
+
+  .score-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+    text-align: center;
+    position: sticky; top: 144px; z-index: 50;
+  }
+  .score-num { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+
+  /* Flashcards */
+  .flashcard {
+    background: linear-gradient(135deg, #1a2028 0%, #232b36 100%);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    min-height: 240px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    margin-bottom: 14px;
+    transition: transform 0.2s;
+  }
+  .flashcard:active { transform: scale(0.98); }
+  .flashcard .label {
+    color: var(--muted);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+  .flashcard .content { font-size: 1.05rem; line-height: 1.5; }
+  .flashcard.flipped .label { color: var(--accent); }
+  .fc-controls {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .fc-controls button {
+    flex: 1;
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-family: inherit;
+    font-weight: 600;
+  }
+  .fc-controls button.primary { background: var(--accent); color: #0f1419; border-color: var(--accent); }
+  .fc-progress {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+  }
+
+  .home-grid { display: grid; gap: 12px; }
+  .home-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .home-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .home-card h3 { color: var(--accent); margin-top: 0; }
+  .home-card p { color: var(--muted); font-size: 0.85rem; margin: 4px 0 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📘 Fisiopatologia N1</h1>
+  <div class="subtitle">Aulas 1–6 • Estudo Interativo</div>
+</header>
+
+<nav id="nav">
+  <button data-view="home" class="active">🏠 Início</button>
+  <button data-view="a1">Aula 1</button>
+  <button data-view="a2">Aula 2</button>
+  <button data-view="a3">Aula 3</button>
+  <button data-view="a4">Aula 4</button>
+  <button data-view="a5">Aula 5</button>
+  <button data-view="a6">Aula 6</button>
+  <button data-view="quiz">📝 Quiz</button>
+  <button data-view="flash">🎴 Flashcards</button>
+</nav>
+
+<main>
+
+<!-- HOME -->
+<section id="home" class="view active">
+  <div class="card">
+    <h2>👋 Bom estudo!</h2>
+    <p>Material completo das aulas 1 a 6 (Aula 6 até <strong>Hipotensão</strong>) organizado pra revisão rápida antes da prova.</p>
+  </div>
+
+  <div class="home-grid">
+    <div class="home-card" data-go="a1"><h3>Aula 1 — Introdução</h3><p>Saúde, doença, etiologia, epidemiologia, prevenção</p></div>
+    <div class="home-card" data-go="a2"><h3>Aula 2 — Células e Lesão</h3><p>Adaptação, lesão, apoptose, necrose</p></div>
+    <div class="home-card" data-go="a3"><h3>Aula 3 — Estresse e Temperatura</h3><p>SAG, cortisol, febre, hipotermia</p></div>
+    <div class="home-card" data-go="a4"><h3>Aula 4 — Imunidade e Inflamação</h3><p>Inata × adaptativa, mediadores, cicatrização</p></div>
+    <div class="home-card" data-go="a5"><h3>Aula 5 — Neurológico</h3><p>Dor, motora, encéfalo, sono</p></div>
+    <div class="home-card" data-go="a6"><h3>Aula 6 — Cardiovascular</h3><p>DC, PA, SRAA, HAS, hipotensão</p></div>
+    <div class="home-card" data-go="quiz" style="background: linear-gradient(135deg, #134e4a 0%, #155e75 100%);"><h3>📝 Fazer Quiz</h3><p>50 questões interativas com correção</p></div>
+    <div class="home-card" data-go="flash" style="background: linear-gradient(135deg, #155e75 0%, #134e4a 100%);"><h3>🎴 Flashcards</h3><p>30 cartões pra memorização rápida</p></div>
+  </div>
+</section>
+
+<!-- AULA 1 -->
+<section id="a1" class="view">
+  <h2>Aula 1 — Introdução à Fisiopatologia</h2>
+
+  <details open><summary>O que é fisiopatologia</summary><div>
+    <p><strong>Fisiologia</strong> da saúde alterada. Combina <strong>patologia</strong> (alterações estruturais e funcionais) e <strong>fisiologia</strong> (funções normais).</p>
+  </div></details>
+
+  <details><summary>Saúde × Doença</summary><div>
+    <p><strong>OMS (1948):</strong> "Estado de completo bem-estar físico, mental e social, e não meramente a ausência de doenças".</p>
+    <p><strong>Doença:</strong> enfermidade aguda ou crônica que provoca disfunção fisiológica.</p>
+  </div></details>
+
+  <details><summary>6 aspectos de uma doença</summary><div>
+    <ol>
+      <li><strong>Etiologia</strong> — causas</li>
+      <li><strong>Patogênese</strong> — como evolui</li>
+      <li><strong>Alterações morfológicas</strong> — mudanças estruturais</li>
+      <li><strong>Manifestações clínicas</strong> — sinais e sintomas</li>
+      <li><strong>Diagnóstico</strong> — identificação</li>
+      <li><strong>Curso clínico</strong> — evolução e prognóstico</li>
+    </ol>
+  </div></details>
+
+  <details><summary>Etiologia — causas das doenças</summary><div>
+    <ul>
+      <li><strong>Biológicas</strong> — bactérias, vírus, fungos</li>
+      <li><strong>Físicas</strong> — trauma, queimaduras, radiação</li>
+      <li><strong>Químicas</strong> — venenos, etanol, fármacos</li>
+      <li><strong>Genéticas</strong> — mutações</li>
+      <li><strong>Nutricionais</strong> — excessos/carências</li>
+    </ul>
+    <div class="tip">Os agentes são geralmente <strong>inespecíficos</strong>: vários podem causar doença no mesmo órgão e vice-versa.</div>
+  </div></details>
+
+  <details><summary>Congênito × Adquirido</summary><div>
+    <p><strong>Congênito:</strong> presente ao nascimento (genéticos, infecções maternas, radiação).</p>
+    <p><strong>Adquirido:</strong> após o nascimento (trauma, infecção, hipóxia, neoplasia).</p>
+  </div></details>
+
+  <details><summary>Sintoma × Sinal × Síndrome</summary><div>
+    <p><strong>Sintoma</strong> — subjetivo (dor, náusea, fadiga)</p>
+    <p><strong>Sinal</strong> — objetivo (febre, edema, taquicardia)</p>
+    <p><strong>Síndrome</strong> — conjunto característico</p>
+    <p><strong>Complicações</strong> — extensões adversas</p>
+    <p><strong>Sequelas</strong> — lesões/deficiências que permanecem</p>
+  </div></details>
+
+  <details><summary>Epidemiologia ⭐</summary><div>
+    <table>
+      <tr><th>Conceito</th><th>Definição</th></tr>
+      <tr><td><strong>Incidência</strong></td><td>Novos casos/período. Estima <strong>risco</strong></td></tr>
+      <tr><td><strong>Prevalência</strong></td><td>Casos existentes em um momento. NÃO estima risco</td></tr>
+      <tr><td><strong>Morbidade</strong></td><td>Efeitos da doença na vida</td></tr>
+      <tr><td><strong>Mortalidade</strong></td><td>Causas de morte</td></tr>
+    </table>
+    <h4>Tipos de estudo</h4>
+    <ul>
+      <li><strong>Transversal</strong> — exposição e desfecho ao mesmo tempo</li>
+      <li><strong>Caso-controle</strong> — retrospectivo</li>
+      <li><strong>Coorte</strong> — prospectivo (mais robusto)</li>
+    </ul>
+  </div></details>
+
+  <details><summary>⭐ Níveis de prevenção (CAI SEMPRE!)</summary><div>
+    <table>
+      <tr><th>Nível</th><th>Quando</th><th>Exemplos</th></tr>
+      <tr><td><strong>Primária</strong></td><td>Antes da doença</td><td>Vacina, EPI, ácido fólico</td></tr>
+      <tr><td><strong>Secundária</strong></td><td>Doença assintomática</td><td>Papanicolaou, mamografia, aferir PA</td></tr>
+      <tr><td><strong>Terciária</strong></td><td>Doença instalada</td><td>Betabloq pós-IAM, controle DM</td></tr>
+    </table>
+  </div></details>
+</section>
+
+<!-- AULA 2 -->
+<section id="a2" class="view">
+  <h2>Aula 2 — Células, Lesão e Morte Celular</h2>
+
+  <details open><summary>Componentes celulares</summary><div>
+    <table>
+      <tr><th>Organela</th><th>Função</th></tr>
+      <tr><td>Mitocôndria</td><td>ATP (respiração celular)</td></tr>
+      <tr><td>RER</td><td>Síntese de proteínas</td></tr>
+      <tr><td>REL</td><td>Lipídios + detoxificação</td></tr>
+      <tr><td>Golgi</td><td>Modifica e empacota</td></tr>
+      <tr><td>Lisossomos</td><td>Digestão intracelular</td></tr>
+      <tr><td>Peroxissomos</td><td>Degradam H₂O₂</td></tr>
+    </table>
+  </div></details>
+
+  <details><summary>Comunicação celular</summary><div>
+    <ul>
+      <li><strong>Autócrina</strong> — ela mesma</li>
+      <li><strong>Parácrina</strong> — vizinhas</li>
+      <li><strong>Endócrina</strong> — via sangue</li>
+      <li><strong>Sináptica</strong> — neurotransmissores</li>
+    </ul>
+  </div></details>
+
+  <details><summary>4 tipos de tecido</summary><div>
+    <ul>
+      <li><strong>Epitelial</strong> — revestimento, glandular</li>
+      <li><strong>Conjuntivo</strong> — sustenta, conecta (adiposo, ósseo, sanguíneo)</li>
+      <li><strong>Muscular</strong> — esquelético, cardíaco, liso</li>
+      <li><strong>Nervoso</strong> — neurônios + glia</li>
+    </ul>
+  </div></details>
+
+  <details open><summary>⭐ 5 ADAPTAÇÕES CELULARES (decorar!)</summary><div>
+    <table>
+      <tr><th>Tipo</th><th>O que é</th><th>Exemplo</th></tr>
+      <tr><td><strong>Atrofia</strong></td><td>↓ tamanho</td><td>Músculo no gesso</td></tr>
+      <tr><td><strong>Hipertrofia</strong></td><td>↑ tamanho</td><td>Miocárdio HAS</td></tr>
+      <tr><td><strong>Hiperplasia</strong></td><td>↑ número</td><td>Mama na gestação</td></tr>
+      <tr><td><strong>Metaplasia</strong></td><td>Substituição</td><td>Esôfago de Barrett</td></tr>
+      <tr><td><strong>Displasia</strong></td><td>Desorganização</td><td>NIC do colo</td></tr>
+    </table>
+    <div class="tip">Adaptação altera os <strong>genes de diferenciação</strong>; os <strong>operacionais ficam intactos</strong>.</div>
+  </div></details>
+
+  <details><summary>Causas de atrofia</summary><div>
+    <ol>
+      <li>Desuso (gesso)</li>
+      <li>Desnervação (paralisia)</li>
+      <li>Perda endócrina (menopausa)</li>
+      <li>Nutrição inadequada</li>
+      <li>Isquemia</li>
+    </ol>
+  </div></details>
+
+  <details><summary>Acúmulos e pigmentos</summary><div>
+    <p><strong>Icterícia</strong> — bilirrubina (hemólise, hepatopatia)</p>
+    <p><strong>Lipofuscina</strong> — pigmento do desgaste (envelhecimento)</p>
+    <p><strong>Carbono</strong> — pulmão de mineradores</p>
+  </div></details>
+
+  <details><summary>Calcificações patológicas</summary><div>
+    <p><strong>Distrófica</strong> — em tecido morto/lesado (placa aterosclerótica). Ca sérico normal.</p>
+    <p><strong>Metastática</strong> — em tecido normal por <strong>hipercalcemia</strong> (hiperparatireoidismo, vit D).</p>
+  </div></details>
+
+  <details><summary>Lesão por radiação</summary><div>
+    <p><strong>Ionizante</strong> — danos DNA, mata células</p>
+    <p><strong>UV</strong> — câncer de pele (xeroderma pigmentoso)</p>
+    <p><strong>Não ionizante</strong> — térmica</p>
+  </div></details>
+
+  <details><summary>Intoxicação por chumbo</summary><div>
+    <ul>
+      <li><strong>Hemácias</strong> — anemia hipocrômica com pontilhado</li>
+      <li><strong>TGI</strong> — cólica plúmbica, linha azulada gengival</li>
+      <li><strong>Renal</strong> — insuficiência, HAS</li>
+      <li><strong>SNC</strong> — desmielinização, ↓QI</li>
+    </ul>
+  </div></details>
+
+  <details open><summary>⭐ 3 mecanismos de dano celular</summary><div>
+    <ol>
+      <li><strong>Radicais livres / ROS</strong> — superóxido, OH·, H₂O₂; antioxidantes: catalase, vit C, E, glutationa</li>
+      <li><strong>Hipóxia / depleção de ATP</strong></li>
+      <li><strong>Ruptura do cálcio intracelular</strong> — ativa fosfolipases, proteases, ATPases, endonucleases</li>
+    </ol>
+  </div></details>
+
+  <details><summary>⭐ Cascata da lesão hipóxica</summary><div>
+    <ol>
+      <li>↓O₂ → metabolismo anaeróbico → ↑lactato → acidose</li>
+      <li>↓ATP → falha bomba <strong>Na⁺/K⁺-ATPase</strong></li>
+      <li>Entrada de Na⁺ e H₂O → <strong>edema celular</strong></li>
+      <li>Destacamento de ribossomos → ↓síntese proteica</li>
+      <li>Sem O₂ por muito tempo → dano lisossomal → autólise</li>
+    </ol>
+    <div class="alert">⚠️ Cérebro sofre dano permanente em <strong>4-6 minutos</strong> sem O₂.</div>
+  </div></details>
+
+  <details open><summary>⭐ Apoptose × Necrose</summary><div>
+    <table>
+      <tr><th></th><th>Apoptose</th><th>Necrose</th></tr>
+      <tr><td>Programada</td><td>SIM</td><td>NÃO</td></tr>
+      <tr><td>Membrana</td><td>Íntegra</td><td>Rompida</td></tr>
+      <tr><td>Inflamação</td><td>NÃO</td><td>SIM</td></tr>
+      <tr><td>Mecanismo</td><td>Caspases</td><td>Acidose, enzimas</td></tr>
+    </table>
+    <h4>Vias da apoptose</h4>
+    <p><strong>Extrínseca</strong> — receptores de morte (Fas, TNF) → caspase-8</p>
+    <p><strong>Intrínseca</strong> — mitocôndria, p53, citocromo c → caspase-3</p>
+  </div></details>
+
+  <details><summary>Tipos de necrose</summary><div>
+    <table>
+      <tr><th>Tipo</th><th>Exemplo</th></tr>
+      <tr><td><strong>Coagulação</strong></td><td>Infarto (acidose)</td></tr>
+      <tr><td><strong>Liquefação</strong></td><td>Abscesso, AVE encefálico</td></tr>
+      <tr><td><strong>Caseosa</strong></td><td>Tuberculose</td></tr>
+    </table>
+  </div></details>
+
+  <details><summary>Gangrenas</summary><div>
+    <p><strong>Seca</strong> — interferência arterial, demarcação clara, lenta</p>
+    <p><strong>Úmida</strong> — edema, fétida, rápida</p>
+    <p><strong>Gasosa</strong> — <em>Clostridium perfringens</em>, fatal</p>
+  </div></details>
+</section>
+
+<!-- AULA 3 -->
+<section id="a3" class="view">
+  <h2>Aula 3 — Estresse e Temperatura</h2>
+
+  <details open><summary>Homeostase</summary><div>
+    <p>Capacidade de manter ambiente interno estável apesar das mudanças externas.</p>
+    <p><strong>Claude Bernard</strong> — <em>milieu intérieur</em></p>
+    <p><strong>Walter Cannon</strong> — termo "homeostase" e "luta ou fuga"</p>
+  </div></details>
+
+  <details><summary>Sistema de controle (3 elementos)</summary><div>
+    <ol>
+      <li><strong>Sensor</strong> — detecta (olho vê cobra)</li>
+      <li><strong>Integrador</strong> — processa (córtex)</li>
+      <li><strong>Efetor</strong> — responde (coração, músculos)</li>
+    </ol>
+  </div></details>
+
+  <details><summary>Feedback</summary><div>
+    <p><strong>Negativo</strong> — inverte o estímulo (mais comum). Ex.: glicemia ↑ → insulina</p>
+    <p><strong>Positivo</strong> — amplifica. Ex.: parto, coagulação</p>
+  </div></details>
+
+  <details open><summary>⭐ SAG — Síndrome Adaptativa Geral (Selye)</summary><div>
+    <ol>
+      <li><strong>Alerta</strong> — simpático + HHS, libera catecolaminas e cortisol</li>
+      <li><strong>Resistência</strong> — corpo seleciona defesas; cortisol cai</li>
+      <li><strong>Exaustão</strong> — recursos esgotam, dano sistêmico</li>
+    </ol>
+  </div></details>
+
+  <details><summary>Eutresse × Distresse</summary><div>
+    <p><strong>Eutresse</strong> — leve, breve, positivo (alegria de ser pai)</p>
+    <p><strong>Distresse</strong> — grave, prolongado, negativo</p>
+  </div></details>
+
+  <details><summary>⭐ Hormônios do estresse</summary><div>
+    <table>
+      <tr><th>Hormônio</th><th>Origem</th><th>Função</th></tr>
+      <tr><td>Catecolaminas</td><td>Locus ceruleus, medula adrenal</td><td>↑FC, ↑contratilidade, ↑glicose</td></tr>
+      <tr><td>CRF</td><td>Hipotálamo</td><td>Estimula ACTH</td></tr>
+      <tr><td>ACTH</td><td>Adeno-hipófise</td><td>Estimula cortisol</td></tr>
+      <tr><td><strong>Cortisol</strong></td><td>Córtex adrenal</td><td>↑glicose, ↓imunidade</td></tr>
+      <tr><td>Aldosterona</td><td>Córtex adrenal</td><td>Reabsorção Na⁺</td></tr>
+      <tr><td>ADH</td><td>Hipotálamo</td><td>Reabsorção H₂O, vasoconstrição</td></tr>
+    </table>
+  </div></details>
+
+  <details><summary>Resposta de luta ou fuga</summary><div>
+    <p>↑FC, ↑FR, mãos úmidas, midríase, boca seca, ↓digestão, ↑atenção</p>
+  </div></details>
+
+  <details><summary>Cortisol — papel duplo</summary><div>
+    <p>É <strong>mediador E inibidor</strong> da resposta ao estresse (evita sobreativação).</p>
+    <ul>
+      <li>Antagoniza insulina (↑glicemia)</li>
+      <li>Suprime imunidade</li>
+      <li>Suprime osteoblastos, hematopoese, síntese proteica</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Doenças relacionadas ao estresse crônico</summary><div>
+    <p><strong>Mental:</strong> ansiedade, depressão, TEPT</p>
+    <p><strong>Crônicas:</strong> DM2, HAS, aterosclerose, autoimunes</p>
+    <p><strong>Outras:</strong> infecções, GI, obesidade, enxaqueca</p>
+  </div></details>
+
+  <details open><summary>⭐ Temperatura corporal</summary><div>
+    <p><strong>Normal:</strong> 36,0–37,5°C</p>
+    <p><strong>Centro:</strong> hipotálamo</p>
+    <h4>Produção de calor</h4>
+    <ul>
+      <li>Metabolismo (atividade muscular ↑10×)</li>
+      <li>Tiroxina, GH, testosterona</li>
+      <li>Simpático (epi/NE)</li>
+      <li>Tremores</li>
+    </ul>
+    <h4>Perda de calor</h4>
+    <ul>
+      <li><strong>Radiação</strong> ~60% (só se ambiente &lt; corpo)</li>
+      <li><strong>Condução</strong> — molécula a molécula</li>
+      <li><strong>Convecção</strong> — correntes de ar</li>
+      <li><strong>Evaporação</strong> — único mecanismo se T ambiente &gt; T corporal</li>
+    </ul>
+  </div></details>
+
+  <details open><summary>⭐ Febre × Hipertermia</summary><div>
+    <table>
+      <tr><th></th><th>Febre</th><th>Hipertermia</th></tr>
+      <tr><td>Set point</td><td><strong>↑</strong></td><td>Inalterado</td></tr>
+      <tr><td>Mecanismo</td><td>Citocinas/PGE₂</td><td>Termorregulação falha</td></tr>
+      <tr><td>Antipirético</td><td>Funciona</td><td>NÃO funciona</td></tr>
+    </table>
+  </div></details>
+
+  <details><summary>Padrões e fases da febre</summary><div>
+    <h4>Padrões</h4>
+    <ul>
+      <li><strong>Intermitente</strong> — volta ao normal 1×/24h</li>
+      <li><strong>Remitente</strong> — não volta, oscila</li>
+      <li><strong>Contínua</strong> — variações &lt;0,55°C</li>
+      <li><strong>Recorrente</strong> — episódios com dias normais</li>
+    </ul>
+    <h4>Fases clínicas</h4>
+    <ol>
+      <li>Pródromo (mal-estar, cefaleia)</li>
+      <li>Calafrio (vasoconstrição, tremores)</li>
+      <li>Rubor (vasodilatação)</li>
+      <li>Defervescência (sudorese)</li>
+    </ol>
+    <div class="alert">⚠️ &gt;40°C: delirium • &gt;42°C: dano celular</div>
+  </div></details>
+
+  <details><summary>Tratamento da febre</summary><div>
+    <p><strong>Antipiréticos</strong> — AAS, ibuprofeno, paracetamol (inibem COX → ↓PGE₂)</p>
+    <div class="alert">⚠️ <strong>AAS contraindicado em crianças com gripe/varicela</strong> → Síndrome de Reye</div>
+    <p><strong>FOI:</strong> ≥38,3°C por ≥3 sem sem causa</p>
+  </div></details>
+
+  <details><summary>Síndromes de hipertermia</summary><div>
+    <ul>
+      <li><strong>Golpe de calor</strong> — &gt;40°C + disfunção SNC</li>
+      <li><strong>Hipertermia maligna</strong> — anestésicos inalatórios</li>
+      <li><strong>Síndrome neuroléptica maligna</strong> — antipsicóticos</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Hipotermia</summary><div>
+    <p><strong>Leve (32-35°C)</strong> — tremores, confusão leve</p>
+    <p><strong>Moderada (28-32°C)</strong> — cessam tremores, letargia, bradicardia</p>
+    <p><strong>Grave (&lt;28°C)</strong> — coma, fibrilação ventricular</p>
+  </div></details>
+</section>
+
+<!-- AULA 4 -->
+<section id="a4" class="view">
+  <h2>Aula 4 — Imunidade e Inflamação</h2>
+
+  <details open><summary>Conceitos básicos</summary><div>
+    <ul>
+      <li><strong>Colonização</strong> — só estabelecimento</li>
+      <li><strong>Infecção</strong> — multiplicação <strong>com lesão</strong></li>
+      <li><strong>Virulência</strong> — potencial de causar doença</li>
+      <li><strong>Saprófita</strong> — vive de matéria morta; pode ser oportunista</li>
+      <li><strong>Mutualismo</strong> — ambos ganham (flora/vit K)</li>
+      <li><strong>Comensalismo</strong> — só o micro ganha, sem dano</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Tipos de patógenos</summary><div>
+    <table>
+      <tr><th>Tipo</th><th>Tratamento</th></tr>
+      <tr><td>Vírus</td><td>Antivirais</td></tr>
+      <tr><td>Bactérias</td><td>Antibióticos</td></tr>
+      <tr><td>Fungos</td><td>Antifúngicos</td></tr>
+      <tr><td>Protozoários</td><td>Antiprotozoários</td></tr>
+      <tr><td>Helmintos</td><td>Anti-helmínticos</td></tr>
+    </table>
+  </div></details>
+
+  <details><summary>Fontes e infecções congênitas</summary><div>
+    <p><strong>Endógena</strong> — flora própria</p>
+    <p><strong>Exógena</strong> — externa</p>
+    <p><strong>Fômites</strong> — objetos</p>
+    <p><strong>Zoonoses</strong> — animais</p>
+    <p><strong>Nosocomial</strong> — hospitalar</p>
+    <h4>TORCH (congênitas)</h4>
+    <p>Toxoplasmose, Rubéola, <strong>CMV (mais comum)</strong>, Herpes, Sífilis</p>
+  </div></details>
+
+  <details><summary>Fases da doença infecciosa</summary><div>
+    <ol>
+      <li>Incubação (sem sintomas)</li>
+      <li>Pródromo (inespecíficos)</li>
+      <li>Aguda (pico)</li>
+      <li>Convalescença (eliminação)</li>
+      <li>Resolução</li>
+    </ol>
+  </div></details>
+
+  <details><summary>Antibióticos</summary><div>
+    <table>
+      <tr><th>Família</th><th>Alvo</th></tr>
+      <tr><td>Penicilinas, cefalosporinas</td><td>Parede celular</td></tr>
+      <tr><td>Aminoglicosídeos, vancomicina</td><td>Ribossomo (oto+nefrotox)</td></tr>
+      <tr><td>Macrolídeos</td><td>Ribossomo</td></tr>
+      <tr><td>Quinolonas</td><td>Síntese DNA</td></tr>
+      <tr><td>Sulfonamidas</td><td>Ácido fólico</td></tr>
+    </table>
+  </div></details>
+
+  <details open><summary>⭐ Inata × Adaptativa</summary><div>
+    <table>
+      <tr><th></th><th>Inata</th><th>Adaptativa</th></tr>
+      <tr><td>Tempo</td><td>Imediata</td><td>Tardia (1ª vez)</td></tr>
+      <tr><td>Específica</td><td>NÃO</td><td>SIM</td></tr>
+      <tr><td>Memória</td><td>NÃO</td><td>SIM</td></tr>
+      <tr><td>Células</td><td>Neutrófilo, macrófago, NK</td><td>Linfócitos T e B</td></tr>
+    </table>
+    <div class="tip">As <strong>células dendríticas</strong> são o elo entre as duas.</div>
+  </div></details>
+
+  <details><summary>Citocinas</summary><div>
+    <p><strong>Propriedades:</strong> autolimitadas, pleiotrópicas, redundantes, em cascata</p>
+    <ul>
+      <li><strong>Interleucinas (IL)</strong> — comunicação imune</li>
+      <li><strong>Interferonas (IFN)</strong> — antivirais</li>
+      <li><strong>TNF-α</strong> — central, pirogênico</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Imunidade inata — componentes</summary><div>
+    <ul>
+      <li><strong>Barreiras epiteliais</strong> — pele, mucosas, lisozima</li>
+      <li><strong>Neutrófilos</strong> — 55% leucócitos, primeiros a chegar (~90 min)</li>
+      <li><strong>Macrófagos</strong> — apresentam antígenos, ativam adaptativa</li>
+      <li><strong>Células NK</strong> — matam infectadas/tumorais sem sensibilização</li>
+      <li><strong>Complemento</strong> — amplifica inflamação, MAC</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Adaptativa — humoral × celular</summary><div>
+    <p><strong>Humoral (B)</strong> — plasmócitos → anticorpos → extracelulares</p>
+    <p><strong>Celular (T)</strong> — citotóxicos → intracelulares (vírus)</p>
+  </div></details>
+
+  <details open><summary>⭐ Imunoglobulinas</summary><div>
+    <table>
+      <tr><th>Ig</th><th>%</th><th>Característica</th></tr>
+      <tr><td><strong>IgG</strong></td><td>75%</td><td>Única que <strong>atravessa placenta</strong></td></tr>
+      <tr><td>IgA</td><td>15%</td><td>Secreções (saliva, leite materno)</td></tr>
+      <tr><td><strong>IgM</strong></td><td>10%</td><td><strong>Primeira</strong> produzida; pentâmero</td></tr>
+      <tr><td>IgD</td><td>0,2%</td><td>Maturação de B</td></tr>
+      <tr><td>IgE</td><td>0,004%</td><td><strong>Alergias e parasitas</strong></td></tr>
+    </table>
+  </div></details>
+
+  <details><summary>Imunidade ativa × passiva</summary><div>
+    <p><strong>Ativa</strong> — vacina/exposição. Longa duração. <strong>Tem memória</strong>.</p>
+    <p><strong>Passiva</strong> — anticorpos prontos (placenta, colostro). Curta. <strong>Sem memória</strong>.</p>
+  </div></details>
+
+  <details open><summary>⭐ Sinais cardinais da inflamação</summary><div>
+    <ol>
+      <li><strong>Rubor</strong> — vasodilatação</li>
+      <li><strong>Calor</strong> — ↑fluxo</li>
+      <li><strong>Tumor (edema)</strong> — exsudato</li>
+      <li><strong>Dor</strong> — pressão + mediadores</li>
+      <li><strong>Perda de função</strong> — Galeno</li>
+    </ol>
+  </div></details>
+
+  <details><summary>Aguda × Crônica</summary><div>
+    <table>
+      <tr><th></th><th>Aguda</th><th>Crônica</th></tr>
+      <tr><td>Tempo</td><td>Min/dias</td><td>Dias/anos</td></tr>
+      <tr><td>Células</td><td>Neutrófilos</td><td>Linfócitos, macrófagos</td></tr>
+      <tr><td>Resultado</td><td>Resolução</td><td>Cicatriz, fibrose</td></tr>
+    </table>
+  </div></details>
+
+  <details><summary>Fase vascular e celular</summary><div>
+    <p><strong>Vascular:</strong> vasoconstrição → vasodilatação → ↑permeabilidade → exsudato</p>
+    <p><strong>Celular:</strong> marginação → adesão → diapedese → quimiotaxia → fagocitose</p>
+  </div></details>
+
+  <details><summary>Transudato × Exsudato</summary><div>
+    <p><strong>Transudato</strong> — pobre em proteína (ICC, doença renal)</p>
+    <p><strong>Exsudato</strong> — rico em proteína (inflamação)</p>
+    <h4>Tipos de exsudato</h4>
+    <ul>
+      <li><strong>Seroso</strong> — pouca proteína</li>
+      <li><strong>Hemorrágico</strong> — lesão vascular grave</li>
+      <li><strong>Fibrinoso</strong> — muita fibrina</li>
+      <li><strong>Purulento</strong> — pus (Staphylococcus)</li>
+    </ul>
+  </div></details>
+
+  <details open><summary>⭐ Mediadores químicos</summary><div>
+    <p><strong>Histamina</strong> — mastócitos; vasodilatação + ↑permeabilidade. Bloqueada por anti-H₁.</p>
+    <h4>Ácido araquidônico</h4>
+    <p>→ <strong>Via COX</strong> → prostaglandinas, tromboxano (bloqueada por <strong>AAS, AINE</strong>)</p>
+    <p>→ <strong>Via LOX</strong> → leucotrienos (broncoconstrição na asma)</p>
+    <p><strong>Corticoides</strong> bloqueiam mais acima (liberação do AA)</p>
+  </div></details>
+
+  <details><summary>Cicatrização</summary><div>
+    <h4>Capacidade de regeneração</h4>
+    <ul>
+      <li><strong>Lábeis</strong> — sempre dividem (epitélios, MO)</li>
+      <li><strong>Estáveis</strong> — reativam (fígado, rim)</li>
+      <li><strong>Permanentes</strong> — não dividem (neurônios, cardíaco)</li>
+    </ul>
+    <h4>Fases</h4>
+    <ol>
+      <li><strong>Inflamatória</strong> — coágulo, neutrófilos, macrófagos</li>
+      <li><strong>Proliferativa</strong> — fibroblastos, angiogênese, epitelização</li>
+      <li><strong>Remodelação</strong> — síntese/lise de colágeno (até 6m)</li>
+    </ol>
+    <p><strong>Queloide</strong> — excesso de cicatriz, comum em afrodescendentes</p>
+  </div></details>
+</section>
+
+<!-- AULA 5 -->
+<section id="a5" class="view">
+  <h2>Aula 5 — Distúrbios Neurológicos</h2>
+
+  <details open><summary>Células do tecido nervoso</summary><div>
+    <p><strong>Neurônios</strong> — funcionais</p>
+    <h4>Glia</h4>
+    <ul>
+      <li><strong>Oligodendrócito</strong> — mielina <strong>SNC</strong></li>
+      <li><strong>Schwann</strong> — mielina <strong>SNP</strong></li>
+      <li><strong>Astrócito</strong> — equilíbrio iônico, BHE, gliose</li>
+      <li><strong>Micróglia</strong> — fagócitos do SNC</li>
+      <li><strong>Ependimárias</strong> — LCR (plexo coroide)</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Potencial de ação</summary><div>
+    <ul>
+      <li>Repouso: <strong>−70 mV</strong></li>
+      <li>Despolarização: influxo Na⁺ → +30 mV</li>
+      <li>Repolarização: efluxo K⁺</li>
+      <li>Bomba Na⁺/K⁺-ATPase restaura</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Meninges (de fora p/ dentro)</summary><div>
+    <ol>
+      <li><strong>Dura-máter</strong> — rígida</li>
+      <li><strong>Aracnoide</strong> — espaço com LCR</li>
+      <li><strong>Pia-máter</strong> — aderida</li>
+    </ol>
+  </div></details>
+
+  <details><summary>Lobos cerebrais</summary><div>
+    <table>
+      <tr><th>Lobo</th><th>Função</th></tr>
+      <tr><td>Frontal</td><td>Movimento fino, planejamento</td></tr>
+      <tr><td>Parietal</td><td>Localização espacial</td></tr>
+      <tr><td>Temporal</td><td>Memória, padrões</td></tr>
+      <tr><td>Occipital</td><td>Visão</td></tr>
+    </table>
+  </div></details>
+
+  <details><summary>Sistema nervoso autônomo</summary><div>
+    <p><strong>Simpático</strong> — luta/fuga; ↑FC, broncodilatação, midríase</p>
+    <p><strong>Parassimpático</strong> — descanso/digestão; ↓FC</p>
+    <h4>Receptores adrenérgicos</h4>
+    <ul>
+      <li><strong>α₁</strong> — vasoconstrição</li>
+      <li><strong>β₁</strong> — coração</li>
+      <li><strong>β₂</strong> — broncodilatação</li>
+    </ul>
+  </div></details>
+
+  <details open><summary>⭐ Dor — fibras e mediadores</summary><div>
+    <p><strong>IASP:</strong> experiência sensorial e emocional desagradável associada a dano tecidual.</p>
+    <h4>Fibras</h4>
+    <ul>
+      <li><strong>Aδ mielinizadas</strong> — rápida (mecânica/térmica)</li>
+      <li><strong>C amielínicas</strong> — lenta, persistente (sensibilização central)</li>
+    </ul>
+    <h4>Mediadores na medula</h4>
+    <p><strong>Glutamato</strong> — excitatório principal</p>
+    <p><strong>Substância P</strong> — prolonga dor</p>
+    <p><strong>Windup</strong> — estímulo repetido amplifica</p>
+  </div></details>
+
+  <details><summary>Tipos de dor e alterações</summary><div>
+    <table>
+      <tr><th>Tipo</th><th>Características</th></tr>
+      <tr><td><strong>Aguda</strong></td><td>&lt;6m, alerta, ansiedade</td></tr>
+      <tr><td><strong>Crônica</strong></td><td>&gt;6m, sem função, depressão</td></tr>
+      <tr><td>Cutânea</td><td>Superficial</td></tr>
+      <tr><td>Visceral</td><td>Órgãos</td></tr>
+      <tr><td>Referida</td><td>Em local diferente</td></tr>
+    </table>
+    <h4>Alterações de sensibilidade</h4>
+    <ul>
+      <li><strong>Hiperalgesia</strong> — ↑ sensibilidade</li>
+      <li><strong>Alodinia</strong> — dor a estímulo não doloroso</li>
+      <li><strong>Parestesia</strong> — formigamento</li>
+      <li><strong>Disestesia</strong> — sensação distorcida</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Tratamento da dor</summary><div>
+    <p><strong>Não narcóticos</strong> — paracetamol, AINE (COX)</p>
+    <p><strong>Opioides</strong> — morfina (μ); preemptivo</p>
+    <p><strong>Adjuvantes</strong> — tricíclicos, gabapentina, carbamazepina</p>
+    <p><strong>Não farmacológico</strong> — TENS, calor/frio, acupuntura</p>
+  </div></details>
+
+  <details><summary>Cefaleias primárias</summary><div>
+    <table>
+      <tr><th>Tipo</th><th>Característica</th></tr>
+      <tr><td><strong>Enxaqueca</strong></td><td>Pulsátil, unilateral, náusea, foto. <strong>Triptanos</strong></td></tr>
+      <tr><td><strong>Em salvas</strong></td><td>Homens, lacrimejamento, ptose. <strong>O₂ inalatório</strong></td></tr>
+      <tr><td><strong>Tensional</strong></td><td>Mais comum, surda, em faixa</td></tr>
+      <tr><td>CCD</td><td>≥15 dias/mês &gt;3 meses</td></tr>
+    </table>
+    <div class="alert">⚠️ Sinais de alerta: súbita intensa, perturba sono, sintomas neurológicos, &gt;50 anos → meningite, tumor, aneurisma</div>
+  </div></details>
+
+  <details><summary>Distúrbios motores</summary><div>
+    <p><strong>Sistema piramidal</strong> — movimento fino</p>
+    <p><strong>Extrapiramidal</strong> — movimento grosseiro/postural</p>
+    <h4>Atrofia muscular</h4>
+    <p><strong>Por desuso</strong> — músculo inervado mas não usado</p>
+    <p><strong>Por desnervação</strong> — fibrilações, depois fibrose</p>
+  </div></details>
+
+  <details open><summary>⭐ Doença de Parkinson</summary><div>
+    <p><strong>Patogênese:</strong> destruição da via <strong>nigroestriatal</strong> → ↓dopamina no corpo estriado</p>
+    <h4>4 sinais cardinais</h4>
+    <ol>
+      <li><strong>Tremor de REPOUSO</strong> — "rolar pílula", 4–6 Hz</li>
+      <li><strong>Rigidez</strong> — "roda dentada"</li>
+      <li><strong>Bradicinesia</strong> — mais incapacitante</li>
+      <li><strong>Instabilidade postural</strong> — quedas, marcha festinante</li>
+    </ol>
+    <p><strong>Tratamento:</strong> Levodopa/carbidopa (mais eficaz), agonistas DA, MAO-B, EEP cirúrgica</p>
+  </div></details>
+
+  <details open><summary>⭐ Glasgow (ECGL)</summary><div>
+    <ul>
+      <li>Abertura ocular: 1-4</li>
+      <li>Resposta motora: 1-6</li>
+      <li>Resposta verbal: 1-5</li>
+      <li><strong>Total: 3 a 15</strong></li>
+      <li><strong>≤8 = COMA</strong></li>
+    </ul>
+  </div></details>
+
+  <details><summary>Níveis de consciência</summary><div>
+    <ol>
+      <li>Plena</li>
+      <li>Confusão</li>
+      <li>Letargia</li>
+      <li>Obnubilação</li>
+      <li>Torpor</li>
+      <li>Coma</li>
+    </ol>
+  </div></details>
+
+  <details><summary>AVE</summary><div>
+    <p><strong>Isquêmico — 87%</strong> (trombose, lacunar, embólico)</p>
+    <p><strong>Hemorrágico — 13%</strong> (mortalidade maior)</p>
+    <h4>Fatores de risco</h4>
+    <p><strong>Modificáveis:</strong> <strong>HAS (principal)</strong>, DM, dislipidemia, FA, tabagismo</p>
+    <p><strong>Não modificáveis:</strong> idade, sexo, raça, histórico</p>
+  </div></details>
+
+  <details><summary>Meningite bacteriana</summary><div>
+    <p><strong>Adulto:</strong> <em>S. pneumoniae</em>, <em>N. meningitidis</em></p>
+    <p><strong>RN:</strong> Strep grupo B</p>
+    <h4>Sinais</h4>
+    <ul>
+      <li>Febre, cefaleia, <strong>rigidez de nuca</strong></li>
+      <li><strong>Kernig</strong> — extensão do joelho c/ quadril fletido</li>
+      <li><strong>Brudzinski</strong> — flexão pescoço → flexão quadril</li>
+      <li>Petéquias na meningocócica</li>
+    </ul>
+    <p><strong>Tto:</strong> cefalosporina 3ª G + vancomicina + corticoide</p>
+  </div></details>
+
+  <details><summary>Convulsões e epilepsia</summary><div>
+    <h4>Focais</h4>
+    <p>Sem ou com comprometimento da consciência (parcial complexa: lobo temporal, automatismos)</p>
+    <h4>Generalizadas</h4>
+    <ul>
+      <li><strong>Tônico-clônica (grande mal)</strong> — mais comum</li>
+      <li><strong>Ausência (pequeno mal)</strong> — crianças</li>
+      <li><strong>Mioclônica</strong> — contrações breves</li>
+      <li><strong>Atônica</strong> — drop attacks</li>
+    </ul>
+    <div class="alert">Estado de mal = emergência → diazepam/lorazepam IV</div>
+  </div></details>
+
+  <details><summary>Sono</summary><div>
+    <p><strong>NREM (80-85%)</strong> — 4 fases</p>
+    <p><strong>REM</strong> — sonhos vívidos, atonia</p>
+    <p><strong>Núcleo supraquiasmático (NSQ)</strong> — relógio biológico</p>
+    <p><strong>Melatonina</strong> — pineal, à noite</p>
+    <h4>Insônia</h4>
+    <p>Aguda (dias) × Crônica (≥30 dias). Tto: higiene sono, TCC, BZD a curto prazo</p>
+  </div></details>
+</section>
+
+<!-- AULA 6 -->
+<section id="a6" class="view">
+  <h2>Aula 6 — Cardiovascular (até hipotensão)</h2>
+
+  <details open><summary>Função do coração</summary><div>
+    <p><strong>Bomba muscular dupla</strong>: lado direito → pulmões; lado esquerdo → sistêmica</p>
+    <p><strong>VE mais espesso</strong> — ejeta contra alta resistência</p>
+    <p><strong>Válvulas:</strong> mitral, tricúspide (AV); aórtica, pulmonar (semilunares)</p>
+  </div></details>
+
+  <details open><summary>⭐ Débito cardíaco e PA</summary><div>
+    <p><strong>DC = FC × VS</strong> (~5 L/min em repouso)</p>
+    <p><strong>PA = DC × RVP</strong></p>
+    <h4>VS depende de</h4>
+    <ul>
+      <li><strong>Pré-carga</strong> — volume de enchimento</li>
+      <li><strong>Pós-carga</strong> — resistência à ejeção</li>
+      <li><strong>Contratilidade</strong> — força intrínseca</li>
+    </ul>
+    <p>Normal: <strong>&lt;120/80 mmHg</strong></p>
+  </div></details>
+
+  <details open><summary>⭐ SRAA</summary><div>
+    <ol>
+      <li>↓PA renal → libera <strong>renina</strong></li>
+      <li>Renina → angiotensinogênio → <strong>angiotensina I</strong></li>
+      <li><strong>ECA</strong> → <strong>angiotensina II</strong></li>
+      <li>Angio II → <strong>vasoconstrição</strong> + estimula <strong>aldosterona</strong></li>
+      <li>Aldosterona → reabsorção Na⁺ e H₂O → ↑PA</li>
+    </ol>
+    <p><strong>ADH</strong> — reabsorve água</p>
+    <p><strong>ANP/BNP</strong> — natriurese (sobrecarga)</p>
+  </div></details>
+
+  <details open><summary>⭐ HAS (Hipertensão)</summary><div>
+    <p><strong>Definição:</strong> PA ≥ 140/90 mmHg sustentada</p>
+    <p><strong>Brasil 2023:</strong> 27,9% (Vigitel — maior da série histórica)</p>
+    <h4>Classificação</h4>
+    <table>
+      <tr><th>Categoria</th><th>Sistólica</th><th>Diastólica</th></tr>
+      <tr><td>Normal</td><td>&lt;120</td><td>&lt;80</td></tr>
+      <tr><td>Pré-HAS</td><td>121-139</td><td>81-89</td></tr>
+      <tr><td>Estágio 1</td><td>140-159</td><td>90-99</td></tr>
+      <tr><td>Estágio 2</td><td>160-179</td><td>100-109</td></tr>
+      <tr><td>Estágio 3</td><td>≥180</td><td>≥110</td></tr>
+    </table>
+    <h4>Órgãos-alvo</h4>
+    <p>Coração, rins, cérebro, retina, grandes vasos</p>
+  </div></details>
+
+  <details><summary>Fisiopatologia da HAS</summary><div>
+    <p>Desequilíbrio entre pressores e depressores → retenção de Na⁺, vasoconstrição, ↑DC, remodelamento</p>
+    <h4>Consequências</h4>
+    <ul>
+      <li>Hipertrofia ventricular esquerda</li>
+      <li>Nefrosclerose</li>
+      <li>Aterosclerose acelerada</li>
+      <li>↑risco AVE</li>
+    </ul>
+    <h4>Alterações vasculares</h4>
+    <ul>
+      <li>Hipertrofia camada média</li>
+      <li>Disfunção endotelial (↓NO, ↑endotelina)</li>
+      <li>Arteriosclerose (rigidez)</li>
+    </ul>
+  </div></details>
+
+  <details open><summary>⭐ Hipotensão</summary><div>
+    <p><strong>Definição:</strong> PAS &lt;90 mmHg ou queda &gt;20 mmHg do basal</p>
+    <h4>Tipos</h4>
+    <ul>
+      <li><strong>Ortostática</strong> — queda ≥20/10 mmHg ao levantar. Causas: barorreceptores, anti-HAS, desidratação, <strong>neuropatia autonômica (DM)</strong></li>
+      <li><strong>Crônica</strong> — constitucional ou secundária (insuficiência adrenal, hipotireoidismo)</li>
+      <li><strong>Aguda</strong> — emergência: hemorragia, sepse, EP, anafilaxia</li>
+    </ul>
+  </div></details>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz" class="view">
+  <div class="score-bar">
+    <div>Pontuação: <span class="score-num" id="score">0</span> / <span id="total">0</span></div>
+  </div>
+  <div id="quiz-list"></div>
+</section>
+
+<!-- FLASHCARDS -->
+<section id="flash" class="view">
+  <div class="fc-progress" id="fc-prog">Cartão 1 / 30</div>
+  <div class="flashcard" id="fc-card">
+    <div class="label">Pergunta</div>
+    <div class="content" id="fc-content">Carregando...</div>
+  </div>
+  <div class="fc-controls">
+    <button onclick="prevCard()">⬅ Anterior</button>
+    <button class="primary" onclick="flipCard()">🔄 Virar</button>
+    <button onclick="nextCard()">Próximo ➡</button>
+  </div>
+  <div class="tip">Toque no cartão ou em "Virar" para ver a resposta.</div>
+</section>
+
+</main>
+
+<script>
+// Navigation
+document.querySelectorAll('nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const view = btn.dataset.view;
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(view).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+document.querySelectorAll('.home-card').forEach(c => {
+  c.addEventListener('click', () => {
+    document.querySelector(`nav button[data-view="${c.dataset.go}"]`).click();
+  });
+});
+
+// Quiz data
+const questions = [
+  {q:"Sobre patogênese, é correto afirmar:", o:["É a causa identificável da doença","É a sequência de eventos da exposição até a expressão da doença","São as manifestações objetivas","É a evolução clínica"], a:1, e:"Patogênese é a sequência. Etiologia = causa, manifestações = sinais/sintomas."},
+  {q:"Medida que reflete novos casos em uma população em risco em um período é:", o:["Prevalência","Mortalidade","Incidência","Morbidade"], a:2, e:"Incidência = novos casos. Prevalência = casos existentes."},
+  {q:"Vacinação contra HPV é exemplo de prevenção:", o:["Primária","Secundária","Terciária","Quaternária"], a:0, e:"Vacina remove fator de risco antes da doença = primária."},
+  {q:"Mamografia em mulher assintomática é prevenção:", o:["Primária","Secundária","Terciária","Universal"], a:1, e:"Detecta doença assintomática = secundária."},
+  {q:"Organela responsável pela produção de ATP:", o:["Lisossomo","Golgi","Mitocôndria","RE liso"], a:2, e:"Mitocôndria é a usina de energia."},
+  {q:"Aumento do NÚMERO de células em resposta a estímulo é:", o:["Hipertrofia","Hiperplasia","Metaplasia","Displasia"], a:1, e:"Hiperplasia = ↑número. Hipertrofia = ↑tamanho."},
+  {q:"No esôfago de Barrett, o epitélio escamoso é substituído por cilíndrico. Trata-se de:", o:["Hiperplasia","Atrofia","Metaplasia","Apoptose"], a:2, e:"Metaplasia: substituição de um tipo celular por outro."},
+  {q:"Atrofia muscular após gesso é:", o:["Por desuso","Por denervação","Endócrina","Isquêmica"], a:0, e:"Imobilização = falta de uso = atrofia por desuso."},
+  {q:"Morte celular programada, sem inflamação, com membrana íntegra é:", o:["Necrose coagulativa","Necrose liquefativa","Apoptose","Gangrena seca"], a:2, e:"Apoptose mantém integridade e não causa inflamação."},
+  {q:"Necrose característica do infarto (exceto encefálico) é:", o:["Caseosa","Liquefativa","Coagulativa","Gangrenosa"], a:2, e:"Infarto típico = coagulativa. Cérebro é exceção (liquefativa)."},
+  {q:"Na lesão hipóxica, a falência da bomba Na/K-ATPase leva a:", o:["Saída de água da célula","Influxo de Na e H2O, edema celular","↑Ca extracelular","Estabilização lisossomal"], a:1, e:"Sem ATP → bomba falha → Na e H2O entram → edema."},
+  {q:"Cérebro sofre dano permanente após quanto tempo sem O₂?", o:["30 segundos","1-2 minutos","4-6 minutos","15 minutos"], a:2, e:"4 a 6 minutos é o limite clássico."},
+  {q:"As fases da SAG de Selye são:", o:["Pródromo, alerta, recuperação","Alerta, resistência, exaustão","Estresse, ansiedade, depressão","Aguda, subaguda, crônica"], a:1, e:"SAG: alerta → resistência → exaustão."},
+  {q:"Hormônio que antagoniza insulina e suprime imunidade é:", o:["Adrenalina","Aldosterona","Cortisol","ADH"], a:2, e:"Cortisol é o principal hormônio do estresse crônico."},
+  {q:"Sobre febre × hipertermia:", o:["Ambas elevam o set point","Na febre o set point está elevado; na hipertermia, inalterado","Hipertermia responde a antipiréticos","Febre não envolve citocinas"], a:1, e:"Febre = set point ↑ (citocinas). Hipertermia = mecanismos falham."},
+  {q:"AAS é contraindicado em crianças com gripe/varicela pelo risco de:", o:["Síndrome de Stevens-Johnson","Síndrome de Reye","Síndrome nefrótica","Síndrome serotoninérgica"], a:1, e:"Reye = encefalopatia + esteatose hepática."},
+  {q:"Infecção congênita mais comum nos EUA é causada por:", o:["Toxoplasma","Rubéola","Citomegalovírus","Treponema"], a:2, e:"CMV é a mais comum."},
+  {q:"AINEs inibem a COX e bloqueiam a produção de:", o:["Histamina","Leucotrienos","Prostaglandinas","Bradicinina"], a:2, e:"COX → prostaglandinas e tromboxano. Corticoides bloqueiam mais acima."},
+  {q:"Primeira célula a chegar ao local da inflamação aguda é:", o:["Macrófago","Linfócito","Neutrófilo","Eosinófilo"], a:2, e:"Neutrófilo (~90 min). Macrófago vem depois."},
+  {q:"Única imunoglobulina que atravessa a placenta:", o:["IgA","IgM","IgG","IgE"], a:2, e:"IgG é a única."},
+  {q:"Primeira imunoglobulina produzida frente a um antígeno:", o:["IgG","IgM","IgA","IgD"], a:1, e:"IgM primeiro, depois troca para IgG."},
+  {q:"Célula que forma mielina no SNC:", o:["Astrócito","Micróglia","Oligodendrócito","Schwann"], a:2, e:"Oligodendrócito (SNC). Schwann é SNP."},
+  {q:"Glasgow de 8 indica:", o:["Consciência plena","Confusão","Coma","Morte encefálica"], a:2, e:"≤8 = coma."},
+  {q:"Doença de Parkinson decorre da degeneração da via:", o:["Mesolímbica","Mesocortical","Nigroestriatal","Tuberoinfundibular"], a:2, e:"Nigroestriatal: substância negra → corpo estriado → ↓dopamina."},
+  {q:"Sintomas cardinais do Parkinson:", o:["Tremor de ação, fraqueza, espasticidade","Tremor de REPOUSO, rigidez, bradicinesia, instabilidade","Convulsões, afasia, hemiplegia","Coreia, atetose, balismo"], a:1, e:"Tremor de REPOUSO (rolar pílula), rigidez em roda dentada, bradicinesia, instabilidade postural."},
+  {q:"Tipo mais comum de AVE:", o:["Hemorrágico subaracnoide","Hemorrágico intracerebral","Isquêmico","Lacunar"], a:2, e:"Isquêmico = 87%."},
+  {q:"Principal fator de risco MODIFICÁVEL para AVE:", o:["Tabagismo","Diabetes","Hipertensão","Dislipidemia"], a:2, e:"HAS é o principal modificável."},
+  {q:"Sinal de Kernig é testado:", o:["Flexão passiva do pescoço","Estendendo o joelho com quadril fletido a 90°","Reflexos profundos","Auscultando carótidas"], a:1, e:"Kernig = extensão do joelho dolorosa. Brudzinski = flexão do pescoço → flexão de quadril."},
+  {q:"Pressão arterial é determinada por:", o:["PA = FC × VS","PA = DC × RVP","PA = Pré × Pós-carga","PA = Volume × Resistência venosa"], a:1, e:"PA = DC × RVP. DC = FC × VS."},
+  {q:"Hipotensão ortostática é definida como:", o:["PAS &lt;90 em qualquer posição","Queda ≥20/10 mmHg ao se levantar","PA &gt;140/90 em pé","Diferença &gt;30 entre os braços"], a:1, e:"Queda de ≥20 sistólica ou ≥10 diastólica ao levantar."}
+];
+
+const quizList = document.getElementById('quiz-list');
+let answered = {};
+document.getElementById('total').textContent = questions.length;
+
+questions.forEach((q, i) => {
+  const card = document.createElement('div');
+  card.className = 'quiz-card';
+  card.innerHTML = `
+    <div class="q-num">Questão ${i+1}</div>
+    <div class="q-text">${q.q}</div>
+    <div class="options">
+      ${q.o.map((opt, j) => `<button class="opt" data-q="${i}" data-o="${j}">${String.fromCharCode(65+j)}) ${opt}</button>`).join('')}
+    </div>
+    <div class="feedback" id="fb-${i}"></div>
+  `;
+  quizList.appendChild(card);
+});
+
+document.querySelectorAll('.opt').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const qi = +btn.dataset.q;
+    const oi = +btn.dataset.o;
+    if (answered[qi] !== undefined) return;
+    answered[qi] = oi;
+    const correct = questions[qi].a;
+    const fb = document.getElementById(`fb-${qi}`);
+    const opts = document.querySelectorAll(`.opt[data-q="${qi}"]`);
+    opts.forEach((o, idx) => {
+      if (idx === correct) o.classList.add('correct');
+      else if (idx === oi) o.classList.add('wrong');
+      o.style.cursor = 'default';
+    });
+    if (oi === correct) {
+      fb.className = 'feedback show ok';
+      fb.innerHTML = `✅ <strong>Correto!</strong> ${questions[qi].e}`;
+    } else {
+      fb.className = 'feedback show err';
+      fb.innerHTML = `❌ <strong>Resposta certa: ${String.fromCharCode(65+correct)}.</strong> ${questions[qi].e}`;
+    }
+    updateScore();
+  });
+});
+
+function updateScore() {
+  let score = 0;
+  Object.keys(answered).forEach(k => { if (answered[k] === questions[k].a) score++; });
+  document.getElementById('score').textContent = score;
+}
+
+// Flashcards
+const flashcards = [
+  {q:"Defina patogênese", a:"Sequência de eventos que ocorrem nas células e tecidos desde o contato com o agente etiológico até a expressão final da doença"},
+  {q:"Diferença entre incidência e prevalência", a:"Incidência = novos casos / população em risco / período (estima RISCO). Prevalência = casos existentes em um momento (NÃO estima risco)"},
+  {q:"3 níveis de prevenção com exemplos", a:"Primária: vacina, EPI (antes). Secundária: mamografia, Papanicolaou (assintomática). Terciária: betabloqueador pós-IAM (instalada)"},
+  {q:"5 adaptações celulares", a:"Atrofia (↓tamanho), Hipertrofia (↑tamanho), Hiperplasia (↑número), Metaplasia (substituição), Displasia (desorganização)"},
+  {q:"5 causas de atrofia", a:"Desuso, Desnervação, Perda endócrina, Nutrição inadequada, Isquemia"},
+  {q:"3 mecanismos de dano celular", a:"1) Radicais livres / estresse oxidativo. 2) Hipóxia e depleção de ATP. 3) Ruptura do cálcio intracelular"},
+  {q:"Cascata da lesão hipóxica", a:"↓O2 → metabolismo anaeróbico → ↑lactato → acidose → ↓ATP → falha Na/K-ATPase → entrada Na e H2O → edema → ↓síntese proteica → autólise"},
+  {q:"Apoptose vs Necrose", a:"Apoptose: programada, membrana íntegra, SEM inflamação, caspases. Necrose: não programada, membrana rompida, COM inflamação"},
+  {q:"3 tipos de necrose com exemplos", a:"Coagulativa (infarto), Liquefativa (abscesso, AVE encefálico), Caseosa (tuberculose)"},
+  {q:"3 fases da SAG de Selye", a:"1) Alerta - simpático + cortisol. 2) Resistência - corpo seleciona defesas. 3) Exaustão - dano sistêmico"},
+  {q:"Funções do cortisol", a:"Antagoniza insulina (↑glicose), potencializa catecolaminas, suprime imunidade, suprime osteoblastos. É mediador E inibidor"},
+  {q:"Febre vs Hipertermia", a:"Febre: set point ↑ (citocinas/PGE2), responde a antipirético. Hipertermia: set point inalterado, mecanismos falham, NÃO responde a antipirético"},
+  {q:"Por que AAS é contraindicado em crianças com varicela?", a:"Risco de Síndrome de Reye (encefalopatia + esteatose hepática)"},
+  {q:"Imunidade inata vs adaptativa", a:"Inata: imediata, inespecífica, SEM memória, neutrófilos/macrófagos/NK. Adaptativa: tardia 1ª vez, específica, COM memória, linfócitos T e B"},
+  {q:"5 imunoglobulinas e principais funções", a:"IgG (75%, atravessa placenta), IgA (secreções), IgM (1ª produzida), IgD (maturação B), IgE (alergia/parasitas)"},
+  {q:"5 sinais cardinais da inflamação", a:"Rubor (vasodilatação), Calor (↑fluxo), Tumor/edema (exsudato), Dor (mediadores), Perda de função"},
+  {q:"Como AINEs e corticoides agem?", a:"AINEs inibem COX → ↓prostaglandinas. Corticoides inibem fosfolipase → ↓liberação de ácido araquidônico (mais acima)"},
+  {q:"Tipos de células quanto à regeneração", a:"Lábeis (sempre dividem - epitélios). Estáveis (param mas reativam - fígado). Permanentes (não dividem - neurônio, miocárdio)"},
+  {q:"3 fases da cicatrização", a:"1) Inflamatória (coágulo, neutrófilos, macrófagos). 2) Proliferativa (fibroblastos, angiogênese). 3) Remodelação (colágeno, até 6 meses)"},
+  {q:"Glia do SNC e suas funções", a:"Oligodendrócitos (mielina SNC), Astrócitos (BHE, equilíbrio iônico), Micróglia (fagócitos), Ependimárias (LCR)"},
+  {q:"4 sinais cardinais do Parkinson", a:"1) Tremor de REPOUSO (rolar pílula). 2) Rigidez em roda dentada. 3) Bradicinesia (mais incapacitante). 4) Instabilidade postural"},
+  {q:"Patogênese do Parkinson", a:"Destruição progressiva da via NIGROESTRIATAL → ↓dopamina no corpo estriado"},
+  {q:"Componentes da Escala de Glasgow", a:"Abertura ocular (1-4), Resposta motora (1-6), Resposta verbal (1-5). Total 3-15. ≤8 = COMA"},
+  {q:"Sinal de Kernig vs Brudzinski", a:"Kernig: quadril fletido 90°, extensão do joelho dolorosa. Brudzinski: flexão passiva do pescoço → flexão de quadril e joelho"},
+  {q:"Tipos de AVE (% e mecanismos)", a:"Isquêmico 87% (trombose, lacunar, embólico). Hemorrágico 13% (intracerebral ou subaracnoide). HAS é o principal fator de risco"},
+  {q:"Crises convulsivas generalizadas", a:"Tônico-clônica (grande mal, mais comum), Ausência (pequeno mal, crianças), Mioclônica, Atônica (drop attacks)"},
+  {q:"Equação do débito cardíaco e da PA", a:"DC = FC × VS (~5 L/min). PA = DC × RVP. VS depende de pré-carga, pós-carga e contratilidade"},
+  {q:"Eixo SRAA passo a passo", a:"↓PA renal → renina → angiotensinogênio em angio I → ECA → angio II → vasoconstrição + aldosterona → reabsorção Na/H2O → ↑PA"},
+  {q:"Classificação da HAS", a:"Normal &lt;120/80, Pré-HAS 121-139/81-89, Estágio 1 140-159/90-99, Estágio 2 160-179/100-109, Estágio 3 ≥180/110"},
+  {q:"Definição e tipos de hipotensão", a:"PAS &lt;90 ou queda &gt;20. Tipos: ortostática (queda ≥20/10 ao levantar), crônica, aguda (hemorragia, sepse, EP, anafilaxia)"}
+];
+
+let fcIdx = 0;
+let fcFlipped = false;
+
+function showCard() {
+  const c = flashcards[fcIdx];
+  const card = document.getElementById('fc-card');
+  const label = card.querySelector('.label');
+  const content = document.getElementById('fc-content');
+  if (fcFlipped) {
+    label.textContent = '✅ Resposta';
+    content.textContent = c.a;
+    card.classList.add('flipped');
+  } else {
+    label.textContent = 'Pergunta';
+    content.textContent = c.q;
+    card.classList.remove('flipped');
+  }
+  document.getElementById('fc-prog').textContent = `Cartão ${fcIdx+1} / ${flashcards.length}`;
+}
+function flipCard() { fcFlipped = !fcFlipped; showCard(); }
+function nextCard() { fcIdx = (fcIdx+1) % flashcards.length; fcFlipped = false; showCard(); }
+function prevCard() { fcIdx = (fcIdx-1+flashcards.length) % flashcards.length; fcFlipped = false; showCard(); }
+document.getElementById('fc-card').addEventListener('click', flipCard);
+showCard();
+</script>
+
+</body>
+</html>
